@@ -266,4 +266,39 @@ describe('getClinicOpenStatus in Asia/Kolkata', () => {
     assert.equal(status.nextOpening, null);
     assert.equal(status.nextOpeningText, null);
   });
+
+  it('throws a clear error when a slot has close <= open', () => {
+    assert.throws(
+      () => formatDayRange([{ open: '09:00', close: '09:00' }]),
+      /Invalid clinic hours slot "09:00 - 09:00": close time must be after open time/
+    );
+
+    assert.throws(
+      () =>
+        getClinicOpenStatus(
+          createHoursConfig({
+            weekly: {
+              ...createHoursConfig().weekly,
+              thursday: [{ open: '17:00', close: '13:00' }],
+            },
+          }),
+          istDate('2026-12-24T10:00:00')
+        ),
+      /Invalid clinic hours slot "17:00 - 13:00": close time must be after open time/
+    );
+  });
+
+  it('throws when a future weekday contains an invalid slot while finding next opening', () => {
+    const config = createHoursConfig({
+      weekly: {
+        ...createHoursConfig().weekly,
+        friday: [{ open: '10:00', close: '10:00' }],
+      },
+    });
+
+    assert.throws(
+      () => getClinicOpenStatus(config, istDate('2026-12-24T21:30:00')),
+      /Invalid clinic hours slot "10:00 - 10:00": close time must be after open time/
+    );
+  });
 });

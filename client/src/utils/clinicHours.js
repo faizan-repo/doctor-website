@@ -8,7 +8,17 @@ export const WEEKDAYS = [
   'saturday',
 ];
 
-const WEEKDAY_LABELS = {
+export const ORDERED_WEEKDAYS = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+];
+
+export const WEEKDAY_LABELS = {
   sunday: 'Sunday',
   monday: 'Monday',
   tuesday: 'Tuesday',
@@ -101,13 +111,23 @@ function normalizeSlots(slots) {
   }
 
   return slots
-    .map((slot) => ({
-      open: slot.open,
-      close: slot.close,
-      openMinutes: parseTimeToMinutes(slot.open),
-      closeMinutes: parseTimeToMinutes(slot.close),
-    }))
-    .filter((slot) => slot.closeMinutes > slot.openMinutes)
+    .map((slot) => {
+      const openMinutes = parseTimeToMinutes(slot.open);
+      const closeMinutes = parseTimeToMinutes(slot.close);
+
+      if (closeMinutes <= openMinutes) {
+        throw new Error(
+          `Invalid clinic hours slot "${slot.open} - ${slot.close}": close time must be after open time`
+        );
+      }
+
+      return {
+        open: slot.open,
+        close: slot.close,
+        openMinutes,
+        closeMinutes,
+      };
+    })
     .sort((a, b) => a.openMinutes - b.openMinutes);
 }
 
