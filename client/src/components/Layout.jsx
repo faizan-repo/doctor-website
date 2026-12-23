@@ -1,4 +1,4 @@
-import { NavLink, Link, Outlet } from 'react-router-dom';
+import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import { Home, Stethoscope, PhoneCall } from 'lucide-react';
 import { clinicConfig } from '../config/clinic.js';
 import { useClinicStatus } from '../hooks/useClinicStatus.js';
@@ -13,6 +13,8 @@ const NAV_ITEMS = [
 
 export default function Layout() {
   const status = useClinicStatus();
+  const { pathname } = useLocation();
+  const isContactPage = pathname === '/contact';
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
@@ -48,9 +50,11 @@ export default function Layout() {
             ))}
           </nav>
 
-          <div className="sm:hidden">
-            <OpenStatusBadge status={status} variant="compact" />
-          </div>
+          {!isContactPage ? (
+            <div className="sm:hidden">
+              <OpenStatusBadge status={status} variant="compact" />
+            </div>
+          ) : null}
         </div>
       </header>
 
